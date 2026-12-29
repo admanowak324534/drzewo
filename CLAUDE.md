@@ -26,4 +26,6 @@ Inne pliki w `praca/` (edytuj tylko potrzebny fragment, szukaj grepem):
 - `latki.json`: pary `["stary tekst","nowy tekst"]` dla reszty strony; stary tekst musi wystąpić raz.
 - `rodzina.json`: osoby na wykresach, jedna linia na osobę (`n` imię, `d` daty, `p` m/k, `f` ojciec, `m` matka, `s` P gdy niepewne, `z` 1 gdy rodzice tylko z indeksu, `o` id karty, `r` rodzina, czyli kolor).
 - `zakladki.html`: strony rodzin i zakładka połączeń. Nową osobę dopisz też do wiersza pokolenia w stałych `KAL`, `SW`, `SP`, `V` (małżeństwa oddziela przecinek); linie i położenie liczą się same.
+- `cele.md`: zakładka Cele, `- [ ]` do zrobienia, `- [x]` zrobione. Po każdej pracy odhacz i dopisz nowe; trafia też do pliku .md.
+- Status wpisu `Z` oznacza źródło inne niż metryka (strona, książka); obrazem jest wtedy krótki wycinek tej strony.
 - `raport.md`: popraw miejsca, które nowe ustalenie unieważnia.

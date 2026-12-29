@@ -22,7 +22,8 @@ def md2html(t):
     import markdown
     h=markdown.markdown(t,extensions=['tables','sane_lists'])
     return h.replace('<table>','<div class="tb"><table>').replace('</table>','</table></div>').replace('<a href="http','<a target="_blank" rel="noopener" href="http')
-ST={'M':'potwierdzone metryką','I':'tylko indeks','R':'od rodziny','P':'prawdopodobne','T':'tylko trop'}
+ST={'M':'potwierdzone metryką','I':'tylko indeks','R':'od rodziny','P':'prawdopodobne','T':'tylko trop','Z':'potwierdzone w źródle'}
+def cele(t): return md2html(t).replace('h3>','h2>').replace('<ul>','<ul class="cel">').replace('<li>[x] ','<li class="ok">').replace('<li>[ ] ','<li>')
 def rozpakuj():
     k=klucz(); S.mkdir(parents=True,exist_ok=True)
     (P/'baza.html').write_bytes(odszyfruj(k,'baza.enc'))
@@ -37,21 +38,22 @@ def zbuduj():
         assert w['skany'], 'Wpis bez skanu: '+w['tytul']
         fig=''
         for s in w['skany']:
-            assert s['url'].startswith('https://'), 'Brak linku: '+w['tytul']
+            assert s['url'].startswith('http'), 'Brak linku: '+w['tytul']
             b=base64.b64encode((S/s['plik']).read_bytes()).decode(); u=html.escape(s['url']); p=html.escape(s['podpis'])
-            fig+=f'<figure><a href="{u}" target="_blank" rel="noopener"><img loading="lazy" src="data:image/jpeg;base64,{b}" alt="{p}"></a><figcaption>{p}. <a href="{u}" target="_blank" rel="noopener">Zobacz w księdze</a></figcaption></figure>'
+            fig+=f'<figure><a href="{u}" target="_blank" rel="noopener"><img loading="lazy" src="data:image/jpeg;base64,{b}" alt="{p}"></a><figcaption>{p}. <a href="{u}" target="_blank" rel="noopener">{"Zobacz w księdze" if "metryki." in u else "Zobacz źródło"}</a></figcaption></figure>'
         os_=''.join(f'<button data-o="{o}">Karta osoby: {html.escape(n)}</button>' for o,n in w.get('osoby',{}).items())
-        c={'I':'T'}.get(w['status'],w['status'])
+        c={'I':'T','Z':'M'}.get(w['status'],w['status'])
         H[r_]+=(f'<article class="wp" id="{id_}"><span class="dt2">{w["data"]}</span><h3>{html.escape(w["tytul"])}</h3><span class="pl {c}">{ST[w["status"]]}</span>{md2html(w["tekst"])}{fig}<div class="kr">{os_}</div></article>')
         if not w.get('w_raporcie'):
             M.append(f'### {w["tytul"]} ({w["data"]}, {w["status"]})\n\n{w["tekst"]}\n\n'+'\n'.join(f'- [{s["podpis"]}]({s["url"]})' for s in w['skany']))
     md=(P/'raport.md').read_text(); md=md.replace('<!--@WPISY-->','## Najnowsze ustalenia\n\n'+'\n\n'.join(M) if M else '')
-    zr={n:(P/n).read_text() for n in ('raport.md','wpisy.json','osoby.json','latki.json','zakladki.html','rodzina.json','rodziny.json') if (P/n).exists()}
+    ce=(P/'cele.md').read_text() if (P/'cele.md').exists() else ''; md=md.replace('<!--@CELE-->',ce)
+    zr={n:(P/n).read_text() for n in ('raport.md','cele.md','wpisy.json','osoby.json','latki.json','zakladki.html','rodzina.json','rodziny.json') if (P/n).exists()}
     for w in W:
         for s in w['skany']: zr['skany/'+s['plik']]=base64.b64encode((S/s['plik']).read_bytes()).decode()
     z={'zrodla':zr,'latki':czytaj('latki.json',[]),'wstaw':{
       '<!--@RODZINA-->':(P/'zakladki.html').read_text().replace('/*@DANE*/',json.dumps(czytaj('rodzina.json',{}),ensure_ascii=False)),
-      **{f'<!--@W_{f}-->':h for f,h in H.items()},'<!--@NOWE-->':N,'<!--@WPISY-->':H[next(iter(RODZ))],'<!--@RAPORT-->':md2html(md),'@@MD@@':base64.b64encode(md.encode()).decode(),
+      **{f'<!--@W_{f}-->':h for f,h in H.items()},'<!--@NOWE-->':N,'<!--@WPISY-->':H[next(iter(RODZ))],'<!--@CELE-->':cele(ce),'<!--@RAPORT-->':md2html(md).replace('<li>[x] ','<li>✓ ').replace('<li>[ ] ','<li>☐ '),'@@MD@@':base64.b64encode(md.encode()).decode(),
       '/*@OSOBY*/':'for(const [i,p] of Object.entries('+json.dumps(czytaj('osoby.json',{}),ensure_ascii=False).replace('</','<\\/')+')){const o=O[i]||(O[i]={e:[],k:[],f:[]});for(const q in p){if(q[0]==="+"){const c=q.slice(1);o[c]=(o[c]||[]).concat(p[q])}else o[q]=p[q]}}',
       '@@DATA@@':date.today().strftime('%d.%m.%Y')}}
     baza=(P/'baza.html').read_text()

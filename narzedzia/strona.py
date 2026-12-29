@@ -30,8 +30,10 @@ def rozpakuj():
         (P/n).write_bytes(base64.b64decode(v)) if n.startswith('skany/') else (P/n).write_text(v)
     print('Rozpakowano do praca/')
 def zbuduj():
-    k=klucz(); W=czytaj('wpisy.json',[]); H=[]; M=[]
-    for w in W:
+    k=klucz(); RODZ=czytaj('rodziny.json',{}); W=czytaj('wpisy.json',[]); H={f:'' for f in RODZ}; M=[]; N=''
+    for nr,w in enumerate(W):
+        r_=w['rodzina']; assert r_ in RODZ, 'rodzina: '+' / '.join(RODZ); id_=f'w{len(W)-nr}'
+        if nr<6: N+=f'<li data-r="{r_}"><a href="#{id_}"><b>{RODZ[r_]}</b><span>{html.escape(w["tytul"])}</span></a></li>'
         assert w['skany'], 'Wpis bez skanu: '+w['tytul']
         fig=''
         for s in w['skany']:
@@ -40,16 +42,16 @@ def zbuduj():
             fig+=f'<figure><a href="{u}" target="_blank" rel="noopener"><img loading="lazy" src="data:image/jpeg;base64,{b}" alt="{p}"></a><figcaption>{p}. <a href="{u}" target="_blank" rel="noopener">Zobacz w księdze</a></figcaption></figure>'
         os_=''.join(f'<button data-o="{o}">Karta osoby: {html.escape(n)}</button>' for o,n in w.get('osoby',{}).items())
         c={'I':'T'}.get(w['status'],w['status'])
-        H.append(f'<article class="wp"><span class="dt2">{w["data"]}</span><h3>{html.escape(w["tytul"])}</h3><span class="pl {c}">{ST[w["status"]]}</span>{md2html(w["tekst"])}{fig}<div class="kr">{os_}</div></article>')
+        H[r_]+=(f'<article class="wp" id="{id_}"><span class="dt2">{w["data"]}</span><h3>{html.escape(w["tytul"])}</h3><span class="pl {c}">{ST[w["status"]]}</span>{md2html(w["tekst"])}{fig}<div class="kr">{os_}</div></article>')
         if not w.get('w_raporcie'):
             M.append(f'### {w["tytul"]} ({w["data"]}, {w["status"]})\n\n{w["tekst"]}\n\n'+'\n'.join(f'- [{s["podpis"]}]({s["url"]})' for s in w['skany']))
     md=(P/'raport.md').read_text(); md=md.replace('<!--@WPISY-->','## Najnowsze ustalenia\n\n'+'\n\n'.join(M) if M else '')
-    zr={n:(P/n).read_text() for n in ('raport.md','wpisy.json','osoby.json','latki.json','rodzina.html','rodzina.json') if (P/n).exists()}
+    zr={n:(P/n).read_text() for n in ('raport.md','wpisy.json','osoby.json','latki.json','zakladki.html','rodzina.json','rodziny.json') if (P/n).exists()}
     for w in W:
         for s in w['skany']: zr['skany/'+s['plik']]=base64.b64encode((S/s['plik']).read_bytes()).decode()
     z={'zrodla':zr,'latki':czytaj('latki.json',[]),'wstaw':{
-      '<!--@RODZINA-->':(P/'rodzina.html').read_text().replace('/*@DANE*/',json.dumps(czytaj('rodzina.json',{}),ensure_ascii=False)),
-      '<!--@WPISY-->':''.join(H),'<!--@RAPORT-->':md2html(md),'@@MD@@':base64.b64encode(md.encode()).decode(),
+      '<!--@RODZINA-->':(P/'zakladki.html').read_text().replace('/*@DANE*/',json.dumps(czytaj('rodzina.json',{}),ensure_ascii=False)),
+      **{f'<!--@W_{f}-->':h for f,h in H.items()},'<!--@NOWE-->':N,'<!--@WPISY-->':H[next(iter(RODZ))],'<!--@RAPORT-->':md2html(md),'@@MD@@':base64.b64encode(md.encode()).decode(),
       '/*@OSOBY*/':'for(const [i,p] of Object.entries('+json.dumps(czytaj('osoby.json',{}),ensure_ascii=False).replace('</','<\\/')+')){const o=O[i]||(O[i]={e:[],k:[],f:[]});for(const q in p){if(q[0]==="+"){const c=q.slice(1);o[c]=(o[c]||[]).concat(p[q])}else o[q]=p[q]}}',
       '@@DATA@@':date.today().strftime('%d.%m.%Y')}}
     baza=(P/'baza.html').read_text()

@@ -18,11 +18,12 @@ Gdy w rozmowie ustalisz coś nowego o rodzinie, od razu zaktualizuj stronę **i*
     python3 narzedzia/strona.py wpis nowy.json                # poza repozytorium
     python3 narzedzia/strona.py wyslij "Aktualizacja"
 
-Wpis: `{"data":"29.12.2026","tytul":"","status":"M|I|R|P|T","tekst":"markdown","osoby":{"id":"Imię"},"skany":[{"plik":"nazwa.jpg","podpis":"","url":"https://metryki..."}]}`.
-Sam trafia na górę sekcji „Najnowsze ustalenia” i do pliku .md.
+Wpis: `{"data":"29.12.2026","tytul":"","rodzina":"klucz z praca/rodziny.json","status":"M|I|R|P|T","tekst":"markdown","osoby":{"id":"Imię"},"skany":[{"plik":"nazwa.jpg","podpis":"","url":"https://metryki..."}]}`.
+Pole `rodzina` wybiera zakładkę. Wpis sam trafia na górę tej zakładki, na listę „Ostatnio odkryte” i do pliku .md.
 
 Inne pliki w `praca/` (edytuj tylko potrzebny fragment, szukaj grepem):
 - `osoby.json`: zmiany kart, np. `{"piotr":{"l":"nowe daty","+e":[["data","zdarzenie","link"]]}}`; `+e`, `+f`, `+k` dopisują.
 - `latki.json`: pary `["stary tekst","nowy tekst"]` dla reszty strony; stary tekst musi wystąpić raz.
-- `rodzina.json`: osoby na wykresie przodków, jedna linia na osobę (`n` imię, `d` daty, `p` m/k, `f` ojciec, `m` matka, `s` P gdy niepewne, `o` id karty). Nowy przodek = nowa linia i wpisanie jego id w `f` albo `m` dziecka. Układ jest w `rodzina.html`.
+- `rodzina.json`: osoby na wykresach, jedna linia na osobę (`n` imię, `d` daty, `p` m/k, `f` ojciec, `m` matka, `s` P gdy niepewne, `z` 1 gdy rodzice tylko z indeksu, `o` id karty, `r` rodzina, czyli kolor).
+- `zakladki.html`: strony rodzin i zakładka połączeń. Nową osobę dopisz też do wiersza pokolenia w stałych `KAL`, `SW`, `SP`, `V` (małżeństwa oddziela przecinek); linie i położenie liczą się same.
 - `raport.md`: popraw miejsca, które nowe ustalenie unieważnia.

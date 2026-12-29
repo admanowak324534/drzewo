@@ -44,10 +44,11 @@ def zbuduj():
         if not w.get('w_raporcie'):
             M.append(f'### {w["tytul"]} ({w["data"]}, {w["status"]})\n\n{w["tekst"]}\n\n'+'\n'.join(f'- [{s["podpis"]}]({s["url"]})' for s in w['skany']))
     md=(P/'raport.md').read_text(); md=md.replace('<!--@WPISY-->','## Najnowsze ustalenia\n\n'+'\n\n'.join(M) if M else '')
-    zr={n:(P/n).read_text() for n in ('raport.md','wpisy.json','osoby.json','latki.json') if (P/n).exists()}
+    zr={n:(P/n).read_text() for n in ('raport.md','wpisy.json','osoby.json','latki.json','rodzina.html','rodzina.json') if (P/n).exists()}
     for w in W:
         for s in w['skany']: zr['skany/'+s['plik']]=base64.b64encode((S/s['plik']).read_bytes()).decode()
     z={'zrodla':zr,'latki':czytaj('latki.json',[]),'wstaw':{
+      '<!--@RODZINA-->':(P/'rodzina.html').read_text().replace('/*@DANE*/',json.dumps(czytaj('rodzina.json',{}),ensure_ascii=False)),
       '<!--@WPISY-->':''.join(H),'<!--@RAPORT-->':md2html(md),'@@MD@@':base64.b64encode(md.encode()).decode(),
       '/*@OSOBY*/':'for(const [i,p] of Object.entries('+json.dumps(czytaj('osoby.json',{}),ensure_ascii=False).replace('</','<\\/')+')){const o=O[i]||(O[i]={e:[],k:[],f:[]});for(const q in p){if(q[0]==="+"){const c=q.slice(1);o[c]=(o[c]||[]).concat(p[q])}else o[q]=p[q]}}',
       '@@DATA@@':date.today().strftime('%d.%m.%Y')}}

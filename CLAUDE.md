@@ -24,4 +24,5 @@ Sam trafia na górę sekcji „Najnowsze ustalenia” i do pliku .md.
 Inne pliki w `praca/` (edytuj tylko potrzebny fragment, szukaj grepem):
 - `osoby.json`: zmiany kart, np. `{"piotr":{"l":"nowe daty","+e":[["data","zdarzenie","link"]]}}`; `+e`, `+f`, `+k` dopisują.
 - `latki.json`: pary `["stary tekst","nowy tekst"]` dla reszty strony; stary tekst musi wystąpić raz.
+- `rodzina.json`: osoby na wykresie przodków, jedna linia na osobę (`n` imię, `d` daty, `p` m/k, `f` ojciec, `m` matka, `s` P gdy niepewne, `o` id karty). Nowy przodek = nowa linia i wpisanie jego id w `f` albo `m` dziecka. Układ jest w `rodzina.html`.
 - `raport.md`: popraw miejsca, które nowe ustalenie unieważnia.

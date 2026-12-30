@@ -29,3 +29,4 @@ Inne pliki w `praca/` (edytuj tylko potrzebny fragment, szukaj grepem):
 - `cele.md`: zakładka Cele, `- [ ]` do zrobienia, `- [x]` zrobione. Po każdej pracy odhacz i dopisz nowe; trafia też do pliku .md.
 - Status wpisu `Z` oznacza źródło inne niż metryka (strona, książka); obrazem jest wtedy krótki wycinek tej strony.
 - `raport.md`: popraw miejsca, które nowe ustalenie unieważnia.
+- Zdjęcie rodzinne bez adresu w sieci: `"url":"rodzina"`. Wykadruj z niego osoby, które mogą żyć.

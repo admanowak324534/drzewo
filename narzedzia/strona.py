@@ -38,14 +38,14 @@ def zbuduj():
         assert w['skany'], 'Wpis bez skanu: '+w['tytul']
         fig=''
         for s in w['skany']:
-            assert s['url'].startswith('http'), 'Brak linku: '+w['tytul']
+            rodz=s['url']=='rodzina'; assert rodz or s['url'].startswith('http'), 'Brak linku: '+w['tytul']
             b=base64.b64encode((S/s['plik']).read_bytes()).decode(); u=html.escape(s['url']); p=html.escape(s['podpis'])
-            fig+=f'<figure><a href="{u}" target="_blank" rel="noopener"><img loading="lazy" src="data:image/jpeg;base64,{b}" alt="{p}"></a><figcaption>{p}. <a href="{u}" target="_blank" rel="noopener">{"Zobacz w księdze" if "metryki." in u else "Zobacz źródło"}</a></figcaption></figure>'
+            fig+=f'<figure class="fr"><img loading="lazy" style="width:auto;max-width:100%" src="data:image/jpeg;base64,{b}" alt="{p}"><figcaption>{p}. Źródło: rodzina</figcaption></figure>' if rodz else f'<figure><a href="{u}" target="_blank" rel="noopener"><img loading="lazy" src="data:image/jpeg;base64,{b}" alt="{p}"></a><figcaption>{p}. <a href="{u}" target="_blank" rel="noopener">{"Zobacz w księdze" if "metryki." in u else "Zobacz źródło"}</a></figcaption></figure>'
         os_=''.join(f'<button data-o="{o}">Karta osoby: {html.escape(n)}</button>' for o,n in w.get('osoby',{}).items())
         c={'I':'T','Z':'M'}.get(w['status'],w['status'])
         H[r_]+=(f'<article class="wp" id="{id_}"><span class="dt2">{w["data"]}</span><h3>{html.escape(w["tytul"])}</h3><span class="pl {c}">{ST[w["status"]]}</span>{md2html(w["tekst"])}{fig}<div class="kr">{os_}</div></article>')
         if not w.get('w_raporcie'):
-            M.append(f'### {w["tytul"]} ({w["data"]}, {w["status"]})\n\n{w["tekst"]}\n\n'+'\n'.join(f'- [{s["podpis"]}]({s["url"]})' for s in w['skany']))
+            M.append(f'### {w["tytul"]} ({w["data"]}, {w["status"]})\n\n{w["tekst"]}\n\n'+'\n'.join((f'- {s["podpis"]} (zdjęcie od rodziny, na stronie)' if s["url"]=="rodzina" else f'- [{s["podpis"]}]({s["url"]})') for s in w['skany']))
     md=(P/'raport.md').read_text(); md=md.replace('<!--@WPISY-->','## Najnowsze ustalenia\n\n'+'\n\n'.join(M) if M else '')
     ce=(P/'cele.md').read_text() if (P/'cele.md').exists() else ''; md=md.replace('<!--@CELE-->',ce)
     zr={n:(P/n).read_text() for n in ('raport.md','cele.md','wpisy.json','osoby.json','latki.json','zakladki.html','rodzina.json','rodziny.json') if (P/n).exists()}
